@@ -1,4 +1,8 @@
 from apps.models.order import Order
+from apps.core.redis_client import redis_conn
+
 
 def order_completed(order: Order):
-    pass
+    order.status = "completed"
+    order.save()
+    redis_conn.xadd("order_completed", order.dict(), "*")

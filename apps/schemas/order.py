@@ -8,6 +8,8 @@ class OrderCreate(BaseModel):
 
 
 class OrderResponse(BaseModel):
+    pk:str
+    status: str
     product_id: str
     price : float
     fee : float
@@ -16,3 +18,4 @@ class OrderResponse(BaseModel):
     quantity : int
 
     model_config = {"from_attributes": True}
+ 

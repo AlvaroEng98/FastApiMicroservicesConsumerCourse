@@ -3,8 +3,9 @@ from typing import List
 from starlette.requests import Request
 from fastapi import APIRouter, status
 from apps.models.order import Order
-from apps.schemas.order import OrderResponse,OrderCreate
-import requests
+from apps.schemas.order import OrderResponse
+from fastapi.background import BackgroundTasks
+import requests,time
 from apps.utils.order import order_completed
 router = APIRouter(prefix="/orders",tags=["product"])
 
@@ -15,8 +16,13 @@ async def get_all_orders():
         return [Order.get(pk) for pk in pks]
 
 
+@router.get("/{product_id}", response_model=OrderResponse)
+async def get_order_by_id(product_id: str):
+    return Order.get(product_id)
+
+
 @router.post("/create")
-async def create_order(request: Request):
+async def create_order(request: Request, backround_task: BackgroundTasks):
 
     body = await request.json()
 
@@ -33,7 +39,7 @@ async def create_order(request: Request):
     )
     order.save()
 
-    order_completed(order)
+    backround_task.add_task(order_completed,order)
 
     return order
 
